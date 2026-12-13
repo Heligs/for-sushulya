@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Короче, Саш, это тебе</title>
+
+    <!-- Шрифты: Onest для основного текста и Playfair Display для акцентов -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F7F4F0',
+                        ink: '#1E1D1B',
+                        muted: '#6D6760',
+                        accent: '#9E4756',
+                        accentDark: '#823744',
+                        accentSoft: '#F4EAEB',
+                        line: '#E6DFD7',
+                    },
+                    fontFamily: {
+                        sans: ['Onest', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Базовые настройки для чистого рендера и отсутствия горизонтального скролла */
+        html, body {
+            background-color: #F7F4F0;
+            color: #1E1D1B;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Плавное появление секций при скролле */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 3D Flip-карточки с полной поддержкой iOS / Android */
+        .flip-card {
+            perspective: 1000px;
+            -webkit-perspective: 1000px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            min-height: 235px;
+            transition: transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1);
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+            -webkit-transform: rotateY(180deg);
+        }
+        .flip-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.25rem;
+        }
+        .flip-back {
+            transform: rotateY(180deg);
+            -webkit-transform: rotateY(180deg);
+        }
+
+        /* Анимация смены текста в генераторе фраз */
+        .phrase-text {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .phrase-text.fading {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        /* Вылетающие SVG-частицы вокруг кнопки генератора */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            animation: floatUp 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes floatUp {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) scale(0.6) rotate(0deg);
+            }
+            20% {
+                opacity: 0.9;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(var(--rot));
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-accentSoft selection:text-accent">
+
+    <!-- Основной контейнер -->
+    <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 pb-16">
+
+        <!-- =========================================================
+             ПЕРВЫЙ ЭКРАН (HERO)
+        ========================================================== -->
+        <section id="top" class="min-h-[92vh] flex flex-col justify-center py-14 sm:py-20">
+            <div class="reveal visible">
+                <!-- Верхняя метка -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-line text-xs font-medium tracking-wide text-muted mb-7 shadow-[0_2px_10px_rgba(30,29,27,0.03)]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+                    <span>27.11 — для Сашули, от Ишака</span>
+                </div>
+
+                <!-- Главный заголовок -->
+                <h1 class="font-serif text-4xl sm:text-5xl font-medium leading-[1.15] tracking-tight text-ink mb-6">
+                    Короче, Саш,<br>
+                    <span class="italic text-accent">это тебе</span>
+                </h1>
+
+                <!-- Живой подзаголовок -->
+                <p class="text-base sm:text-lg leading-relaxed text-muted max-w-xl mb-10">
+                    Сделал для тебя небольшой сайт. Ничего сложного, просто собрал тут пару наших моментов и всяких мелочей.
+                </p>
+
+                <!-- Кнопка скролла вниз -->
+                <a href="#cards"
+                   class="inline-flex items-center gap-3 px-6 py-3.5 rounded-full bg-ink text-paper text-sm font-medium transition-all duration-200 hover:bg-accent active:scale-[0.98] shadow-[0_6px_20px_rgba(30,29,27,0.12)]">
+                    <span>Листай вниз</span>
+                    <!-- Тонкая SVG-стрелка вниз -->
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5v14"></path>
+                        <path d="m19 12-7 7-7-7"></path>
+                    </svg>
+                </a>
+            </div>
+        </section>
+
+        <!-- Тонкий разделитель -->
+        <div class="w-full h-px bg-line/80 my-2"></div>
+
+        <!-- =========================================================
+             СЕКЦИЯ 1: ПЕРЕВОРАЧИВАЮЩИЕСЯ КАРТОЧКИ
+        ========================================================== -->
+        <section id="cards" class="py-16 sm:py-20 reveal">
+            <div class="mb-8">
+                <p class="text-xs uppercase tracking-[0.14em] text-accent font-medium mb-2">01 / Факты</p>
+                <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mb-2">За что с тобой реально круто</h2>
+                <p class="text-sm text-muted">Нажимай на карточки, там обратная сторона</p>
+            </div>
+
+            <!-- Сетка из 6 3D flip-карточек -->
+            <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Карточки рендерятся через JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             СЕКЦИЯ 2: ГЕНЕРАТОР ФРАЗ
+        ========================================================== -->
+        <section id="generator" class="py-16 sm:py-20 reveal">
+            <div class="mb-7">
+                <p class="text-xs uppercase tracking-[0.14em] text-accent font-medium mb-2">02 / Если стало скучно</p>
+                <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mb-2">Личный генератор</h2>
+                <p class="text-sm sm:text-base text-muted leading-relaxed">
+                    Ты как-то сказала, что я твой личный шут, когда тебе скучно. На этот случай сделал кнопку — нажимай, если снова станет скучно.
+                </p>
+            </div>
+
+            <div class="bg-white border border-line rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgba(30,29,27,0.04)]">
+                <!-- Верхняя строка карточки генератора -->
+                <div class="flex items-center justify-between text-xs text-muted mb-6">
+                    <span class="inline-flex items-center gap-1.5">
+                        <!-- Минималистичная SVG-искра -->
+                        <svg class="w-3.5 h-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11"></path>
+                        </svg>
+                        <span>От Кири</span>
+                    </span>
+                    <span id="phrase-counter" class="tabular-nums">0 / 14</span>
+                </div>
+
+                <!-- Текст фразы -->
+                <div class="min-h-[112px] flex items-center mb-7">
+                    <p id="phrase-display" class="phrase-text text-lg sm:text-xl leading-relaxed font-normal text-ink">
+                        Нажми на кнопку ниже, чтобы вытащить случайную фразу.
+                    </p>
+                </div>
+
+                <!-- Кнопка генерации -->
+                <button id="phrase-btn"
+                        type="button"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-accent text-white text-sm font-medium transition-all duration-200 hover:bg-accentDark active:scale-[0.97] shadow-[0_6px_18px_rgba(158,71,86,0.22)]">
+                    <span>Ещё одну</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                        <path d="M21 3v6h-6"></path>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             СЕКЦИЯ 3: КОРОТКИЙ ТАЙМЛАЙН / МОМЕНТЫ
+        ========================================================== -->
+        <section id="moments" class="py-16 sm:py-20 reveal">
+            <div class="mb-8">
+                <p class="text-xs uppercase tracking-[0.14em] text-accent font-medium mb-2">03 / Моменты</p>
+                <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink">То, с чего я до сих пор улыбаюсь</h2>
+            </div>
+
+            <div class="relative pl-6 border-l border-line space-y-6">
+                <!-- Момент 1 -->
+                <article class="relative bg-white border border-line rounded-2xl p-5 sm:p-6 shadow-[0_4px_18px_rgba(30,29,27,0.03)]">
+                    <span class="absolute -left-[31px] top-6 w-2.5 h-2.5 rounded-full bg-accent ring-4 ring-paper"></span>
+                    <h3 class="text-base sm:text-lg font-medium text-ink mb-2">Начало</h3>
+                    <p class="text-sm sm:text-base text-muted leading-relaxed">
+                        Когда сначала не получилось нормально списаться, а потом за один вечер обсудили и школу, и Цоя, и сериалы, и вообще всё на свете.
+                    </p>
+                </article>
+
+                <!-- Момент 2 -->
+                <article class="relative bg-white border border-line rounded-2xl p-5 sm:p-6 shadow-[0_4px_18px_rgba(30,29,27,0.03)]">
+                    <span class="absolute -left-[31px] top-6 w-2.5 h-2.5 rounded-full bg-accent ring-4 ring-paper"></span>
+                    <h3 class="text-base sm:text-lg font-medium text-ink mb-2">Роллы раздора</h3>
+                    <p class="text-sm sm:text-base text-muted leading-relaxed">
+                        Я весь день не мог выбрать между пиццей и роллами, в итоге заказал сет, получил в ответ «подавись» и обещание, что я обязан буду поделиться.
+                    </p>
+                </article>
+
+                <!-- Момент 3 -->
+                <article class="relative bg-white border border-line rounded-2xl p-5 sm:p-6 shadow-[0_4px_18px_rgba(30,29,27,0.03)]">
+                    <span class="absolute -left-[31px] top-6 w-2.5 h-2.5 rounded-full bg-accent ring-4 ring-paper"></span>
+                    <h3 class="text-base sm:text-lg font-medium text-ink mb-2">Игровой хаос</h3>
+                    <p class="text-sm sm:text-base text-muted leading-relaxed">
+                        Пытались поиграть хоть во что-то нормальное: свой код в Морском бое, вылеты в Амонге, баг без кнопки друзей, а потом всё равно весело посидели в рб.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             СЕКЦИЯ 4: КОРОТКИЙ ИТОГ
+        ========================================================== -->
+        <section id="outro" class="py-14 sm:py-16 reveal">
+            <div class="bg-white border border-line rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgba(30,29,27,0.04)]">
+                <p class="text-xs uppercase tracking-[0.14em] text-accent font-medium mb-4">04 / Короче</p>
+                <p class="text-base sm:text-lg leading-relaxed text-ink/90 mb-5">
+                    С тобой правда классно общаться — легко, без лишней фигни и напряга. Удачи со школой и всеми этими пробниками, не пропадай.
+                </p>
+                <div class="flex items-center justify-between pt-4 border-t border-line/80">
+                    <span class="font-serif italic text-xl text-accent">Киря</span>
+                    <a href="#top"
+                       class="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-ink transition-colors py-2 px-3 rounded-full border border-line hover:border-ink/30">
+                        <span>Наверх</span>
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 19V5"></path>
+                            <path d="m5 12 7-7 7 7"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ФУТЕР
+        ========================================================== -->
+        <footer class="pt-10 pb-6 border-t border-line/80 text-center">
+            <p class="text-xs text-muted">
+                Сделано специально для Саши. Ни одного смайлика не пострадало.
+            </p>
+        </footer>
+
+    </main>
+
+    <script>
+        // =============================================================
+        // ДАННЫЕ ДЛЯ ИНТЕРАКТИВНЫХ СЕКЦИЙ
+        // =============================================================
+
+        const flipCardsData = [
+            {
+                num: '01',
+                front: 'По общению вообще супер',
+                back: 'Я тебе уже говорил, но повторю: с тобой реально легко. Можно и нормально поговорить, и поподкалывать друг друга, и просто скидывать всякую хуйню в тиктоке.'
+            },
+            {
+                num: '02',
+                front: 'Говоришь всё прямо',
+                back: 'Нравится, что ты не строишь из себя кого-то другого. Если что-то не так или просто лень — спокойно скажешь как есть, без обид и странных намёков.'
+            },
+            {
+                num: '03',
+                front: 'Не бывает скучно',
+                back: 'Даже когда вообще нет темы для разговора, всё равно как-то само находится. Начинаем с какой-нибудь мелочи про школу, а потом внезапно сидим до ночи и обсуждаем фильмы или случайные истории.'
+            },
+            {
+                num: '04',
+                front: 'Почти как я',
+                back: 'Оба в 9 классе, оба сдаём инфу и географию, без вредных привычек, у обоих линяют коты и даже пользуемся только Озоном. Слишком много совпадений, чтобы это было случайно.'
+            },
+            {
+                num: '05',
+                front: 'Умеешь поднять настроение',
+                back: 'Даже если день был так себе и вообще ничего не хочется делать, стоит немного попереписываться или зайти поиграть — и настроение само возвращается.'
+            },
+            {
+                num: '06',
+                front: 'Нормальное чувство юмора',
+                back: 'Умеешь и сама нормально пошутить, и мои тупые приколы выкупаешь. Не душнишь по пустякам и не обижаешься на ровном месте — это сейчас вообще редкость.'
+            }
+        ];
+
+        const phrases = [
+            'Если скучно — просто напиши, всегда найдём, о чём поболтать или во что залететь.',
+            'Если что, в крестики-нолики я тогда поддался. Ну ладно, почти.',
+            'С тобой даже обычная переписка ни о чём как-то сама затягивается на полвечера.',
+            'Надеюсь, день сегодня нормальный. А если нет — пиши, попробуем исправить.',
+            'Когда ты внезапно пропадаешь посреди разговора, я уже даже не удивляюсь, просто жду продолжения.',
+            'Я до сих пор помню твоё «подавись» в ответ на роллы, но ладно — как-нибудь обязательно поделюсь.',
+            'Даже когда пишешь так, что вообще ничего не понятно, я всё равно как-то умудряюсь тебя расшифровать.',
+            'Если лень играть или вообще что-то делать — не парься, можно просто посидеть в чате.',
+            'Если серьёзно, я правда рад, что 27 ноября мы всё-таки нормально списались.',
+            'Ты вообще классная — даже в те моменты, когда обзываешься и делаешь вид, что злишься.',
+            'Скидывай почаще всякие рандомные тиктоки, я с них реально угараю.',
+            'На самом деле я всегда рад, когда от тебя прилетает новое сообщение.',
+            'Перестань прибедняться: ты реально крутая, даже когда пытаешься казаться строгой.',
+            'В следующий раз в играх постараюсь не тупить. Ну, обещать не буду, но попробую.'
+        ];
+
+        // =============================================================
+        // 1. РЕНДЕР 3D FLIP-КАРТОЧЕК
+        // =============================================================
+        function initFlipCards() {
+            const grid = document.getElementById('cards-grid');
+            if (!grid) return;
+
+            flipCardsData.forEach((card) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flip-card';
+                wrapper.setAttribute('role', 'button');
+                wrapper.setAttribute('tabindex', '0');
+                wrapper.setAttribute('aria-pressed', 'false');
+
+                wrapper.innerHTML = `
+                    <div class="flip-card-inner">
+                        <!-- Лицевая сторона -->
+                        <div class="flip-face bg-white border border-line p-6 flex flex-col justify-between shadow-[0_6px_22px_rgba(30,29,27,0.04)]">
+                            <div class="flex items-center justify-between text-xs text-muted">
+                                <span class="font-medium tabular-nums">${card.num}</span>
+                                <span class="inline-flex items-center gap-1 text-accent">
+                                    <span>Нажми</span>
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M7 17 17 7"></path>
+                                        <path d="M7 7h10v10"></path>
+                                    </svg>
+                                </span>
+                            </div>
+                            <h3 class="font-serif text-xl sm:text-2xl font-medium text-ink leading-snug">
+                                ${card.front}
+                            </h3>
+                            <div class="w-8 h-0.5 bg-accent/35 rounded-full"></div>
+                        </div>
+
+                        <!-- Обратная сторона -->
+                        <div class="flip-face flip-back bg-accent text-white p-6 flex flex-col justify-between shadow-[0_10px_28px_rgba(158,71,86,0.22)]">
+                            <div class="flex items-center justify-between text-xs text-white/75">
+                                <span class="truncate pr-2">${card.front}</span>
+                                <span class="tabular-nums shrink-0">${card.num}</span>
+                            </div>
+                            <p class="text-sm leading-relaxed text-white/95 my-auto py-2">
+                                ${card.back}
+                            </p>
+                            <div class="h-1"></div>
+                        </div>
+                    </div>
+                `;
+
+                const toggleFlip = () => {
+                    const isFlipped = wrapper.classList.toggle('flipped');
+                    wrapper.setAttribute('aria-pressed', String(isFlipped));
+                };
+
+                wrapper.addEventListener('click', toggleFlip);
+                wrapper.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        toggleFlip();
+                    }
+                });
+
+                grid.appendChild(wrapper);
+            });
+        }
+
+        // =============================================================
+        // 2. ГЕНЕРАТОР ФРАЗ + ВЫЛЕТАЮЩИЕ ТОНКИЕ SVG-КОНТУРЫ
+        // =============================================================
+        function spawnParticles(buttonEl) {
+            if (!buttonEl) return;
+            const rect = buttonEl.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+
+            // Тонкие SVG-контуры без смайликов: сердце и четырёхлучевая звезда
+            const heartSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9E4756" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+            const starSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9E4756" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+
+            for (let i = 0; i < 7; i++) {
+                const el = document.createElement('div');
+                el.className = 'particle';
+                el.innerHTML = i % 2 === 0 ? heartSvg : starSvg;
+
+                const offsetX = (Math.random() - 0.5) * rect.width * 0.7;
+                const tx = (Math.random() - 0.5) * 140;
+                const ty = -(65 + Math.random() * 85);
+                const rot = (Math.random() - 0.5) * 50;
+
+                el.style.left = `${originX + offsetX}px`;
+                el.style.top = `${originY}px`;
+                el.style.setProperty('--tx', `${tx}px`);
+                el.style.setProperty('--ty', `${ty}px`);
+                el.style.setProperty('--rot', `${rot}deg`);
+
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1200);
+            }
+        }
+
+        function initPhraseGenerator() {
+            const btn = document.getElementById('phrase-btn');
+            const display = document.getElementById('phrase-display');
+            const counter = document.getElementById('phrase-counter');
+            if (!btn || !display || !counter) return;
+
+            // Перемешиваем все фразы один раз без повторений
+            const deck = phrases.map((_, idx) => idx);
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+
+            let shownCount = 0;
+            let fadeTimeout = null;
+            counter.textContent = `0 / ${phrases.length}`;
+
+            btn.addEventListener('click', () => {
+                if (deck.length === 0) return;
+
+                const nextIndex = deck.pop();
+                shownCount += 1;
+
+                spawnParticles(btn);
+
+                // Когда выпала последняя фраза, блокируем кнопку и меняем её вид
+                if (deck.length === 0) {
+                    btn.disabled = true;
+                    btn.classList.remove(
+                        'bg-accent',
+                        'text-white',
+                        'hover:bg-accentDark',
+                        'active:scale-[0.97]',
+                        'shadow-[0_6px_18px_rgba(158,71,86,0.22)]'
+                    );
+                    btn.classList.add('bg-line', 'text-muted', 'cursor-not-allowed', 'opacity-80');
+                    btn.innerHTML = '<span>Фразы закончились</span>';
+                }
+
+                clearTimeout(fadeTimeout);
+                display.classList.add('fading');
+                fadeTimeout = setTimeout(() => {
+                    display.textContent = phrases[nextIndex];
+                    counter.textContent = `${shownCount} / ${phrases.length}`;
+                    display.classList.remove('fading');
+                }, 200);
+            });
+        }
+
+        // =============================================================
+        // 3. ПЛАВНОЕ ПОЯВЛЕНИЕ СЕКЦИЙ (INTERSECTION OBSERVER)
+        // =============================================================
+        function initRevealObserver() {
+            const sections = document.querySelectorAll('.reveal');
+            if (!sections.length) return;
+
+            if (!('IntersectionObserver' in window)) {
+                sections.forEach((sec) => sec.classList.add('visible'));
+                return;
+            }
+
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+            );
+
+            sections.forEach((sec) => observer.observe(sec));
+        }
+
+        // Инициализация всех блоков после загрузки DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                initFlipCards();
+                initPhraseGenerator();
+                initRevealObserver();
+            } catch (err) {
+                // Фолбэк: показываем все секции, если произошла непредвиденная ошибка
+                document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible'));
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+</html>
